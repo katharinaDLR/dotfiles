@@ -29,7 +29,8 @@ call plug#begin('~/.config/nvim/plugged')
     set clipboard=unnamedplus " Content of copy (yy) appears in system clipboard
 
     if has('mouse')
-        set mouse=a
+        set mouse=
+        "set mousemodel=popup
     endif
 
     " Searching
@@ -93,7 +94,7 @@ call plug#begin('~/.config/nvim/plugged')
 
     " display invisible characters with prettier characters
     set listchars=tab:→\ ,eol:¬,trail:⋅,extends:❯,precedes:❮
-"    set showbreak=↪
+    set showbreak=↪
 
     set t_Co=256 " Explicitly tell vim that the terminal supports 256 colors
     " switch cursor to line when in insert mode, and block when not
@@ -183,10 +184,14 @@ call plug#begin('~/.config/nvim/plugged')
     " remap esc
     inoremap jk <esc>
     inoremap kj <esc>
+    vnoremap jk <esc>
+    vnoremap jk <esc>
+    cnoremap kj <C-c>
+    cnoremap kj <C-c>
 
-    " do not jump when searching with *
-    nnoremap * *N
-    " Expand %% to directory of current buffer (see
+"    " do not jump when searching with *
+"    nnoremap * *N
+" Expand %% to directory of current buffer (see
     " http://vimcasts.org/episodes/the-edit-command/)
     cnoremap <expr> %% getcmdtype() == ":" ? expand('%:h').'/' : '%%'
 
@@ -203,7 +208,7 @@ call plug#begin('~/.config/nvim/plugged')
     nmap <leader>q :b#\|bd #<cr>
 
     " set paste toggle
-    set pastetoggle=<leader>v
+    " set pastetoggle=<leader>v
 
     " edit ~/.config/nvim/init.vim
     map <leader>ev :e! ~/.config/nvim/init.vim<cr>
@@ -256,10 +261,10 @@ call plug#begin('~/.config/nvim/plugged')
     nnoremap <C-y> 3<C-y>
 
     " moving up and down work as you would expect
-    nnoremap <silent> j gj
-    nnoremap <silent> k gk
-    nnoremap <silent> ^ g^
-    nnoremap <silent> $ g$
+    " nnoremap <silent> j gj
+    " nnoremap <silent> k gk
+    " nnoremap <silent> ^ g^
+    " nnoremap <silent> $ g$
 
     " helpers for dealing with other people's code
 "    nmap \t :set ts=4 sts=4 sw=4 noet<cr>
@@ -327,7 +332,7 @@ call plug#begin('~/.config/nvim/plugged')
     " Make star search more powerful and avoid jumps
     Plug 'haya14busa/vim-asterisk'
     map *   <Plug>(asterisk-z*)
-    let g:asterisk#keeppos = 1
+    let g:asterisk#keeppos = 0
 
     " endings for html, xml, etc. - ehances surround
 "    Plug 'tpope/vim-ragtag'
@@ -336,10 +341,10 @@ call plug#begin('~/.config/nvim/plugged')
     Plug 'tpope/vim-surround'
 
     " tmux integration for vim
-"    Plug 'benmills/vimux'
+    Plug 'benmills/vimux'
 
     " enables repeating other supported plugins with the . command
-"    Plug 'tpope/vim-repeat'
+    Plug 'tpope/vim-repeat'
 
     " .editorconfig support
 "    Plug 'editorconfig/editorconfig-vim'
@@ -512,13 +517,13 @@ call plug#begin('~/.config/nvim/plugged')
         Plug 'junegunn/gv.vim' " git graph plugin
 "    " }}}
 " 
-"    " UltiSnips {{{
-"        Plug 'SirVer/ultisnips' " Snippets plugin
-"        let g:UltiSnipsExpandTrigger="<C-l>"
-"        let g:UltiSnipsJumpForwardTrigger="<C-j>"
-"        let g:UltiSnipsJumpBackwardTrigger="<C-k>"
-"    " }}}
-" 
+    " UltiSnips {{{
+        Plug 'SirVer/ultisnips' " Snippets plugin
+        let g:UltiSnipsExpandTrigger="<C-l>"
+        let g:UltiSnipsJumpForwardTrigger="<C-j>"
+        let g:UltiSnipsJumpBackwardTrigger="<C-k>"
+    " }}}
+ 
     " coc {{{
         Plug 'neoclide/coc.nvim', {'branch' : 'release'}
  
@@ -537,7 +542,10 @@ call plug#begin('~/.config/nvim/plugged')
 "        \ 'coc-emmet',
 "        \ 'coc-ultisnips',
 "        \ ]
-" 
+"
+        Plug 'nvim-lua/plenary.nvim'
+        Plug 'greggh/claude-code.nvim'
+
         autocmd CursorHold * silent call CocActionAsync('highlight')
 " 
 "        " coc-git
@@ -554,14 +562,14 @@ call plug#begin('~/.config/nvim/plugged')
         nmap <silent> gi <Plug>(coc-implementation)
         nmap <silent> gr <Plug>(coc-references)
         nmap <silent> gh <Plug>(coc-doHover)
-        nmap <silent> gj :CocCommand clangd.switchSourceHeader<cr>
+        nmap <silent> go :CocCommand clangd.switchSourceHeader<cr>
 " 
 "        " diagnostics navigation
-"        nmap <silent> [c <Plug>(coc-diagnostic-prev)
-"        nmap <silent> ]c <Plug>(coc-diagnostic-next)
+        nmap <silent> [c <Plug>(coc-diagnostic-prev)
+        nmap <silent> ]c <Plug>(coc-diagnostic-next)
 " 
 "        " rename
-"        nmap <silent> <leader>rn <Plug>(coc-rename)
+        nmap <silent> <leader>rn <Plug>(coc-rename)
 " 
 "        " organize imports
 "        command! -nargs=0 OR :call CocAction('runCommand', 'editor.action.organizeImport')
@@ -577,18 +585,22 @@ call plug#begin('~/.config/nvim/plugged')
 "            endif
 "        endfunction
 " 
-"        "tab completion
+        " Make Enter accept the selected completion item
+inoremap <silent><expr> <CR> pumvisible() ?
+      \ coc#pum#confirm() :
+      \ "\<CR>"
+        "tab completion
 "        inoremap <silent><expr> <TAB>
 "            \ pumvisible() ? "\<C-n>" :
 "            \ <SID>check_back_space() ? "\<TAB>" :
 "            \ coc#refresh()
 "        inoremap <expr><S-TAB> pumvisible() ? "\<C-p>" : "\<C-h>"
-" 
-"        function! s:check_back_space() abort
-"        let col = col('.') - 1
-"        return !col || getline('.')[col - 1]  =~# '\s'
-"        endfunction
-"    " }}}
+ 
+        function! s:check_back_space() abort
+        let col = col('.') - 1
+        return !col || getline('.')[col - 1]  =~# '\s'
+        endfunction
+    " }}}
 "  }}}
 " 
 "  Language-Specific Configuration {{{
@@ -600,15 +612,26 @@ call plug#begin('~/.config/nvim/plugged')
      let g:clang_format#enable_fallback_style=0
      
      map <leader>c :ClangFormat<cr>
+     nmap <leader>qf  <Plug>(coc-fix-current)
 
 "    " nunjucks support
 "    Plug 'niftylettuce/vim-jinja', { 'for': 'njk' }
 " 
 "    Plug 'ekalinin/Dockerfile.vim'
+"    
+"    " Rust
+     Plug 'rust-lang/rust.vim'
+     let g:rustfmt_autosave = 1
+
+     "Plug 'fannheyward/coc-pyright'
+     Plug 'iamcco/markdown-preview.nvim'
 "  }}}
 " 
 call plug#end()
 
+call coc#add_extension(
+    \ 'coc-rust-analyzer',
+    \)
 " Colorscheme and final setup {{{
     " This call must happen after the plug#end() call to ensure
     " that the colorschemes have been loaded
@@ -640,6 +663,32 @@ call plug#end()
 "    highlight xmlAttrib cterm=italic term=italic gui=italic
     highlight Type cterm=italic term=italic gui=italic
     highlight Normal ctermbg=none
+    "hi FgCocErrorFloatBgCocFloating ctermbg=white guibg=white
+    hi CocFloatBorder ctermbg=white guibg=white
+    highlight FloatBorder ctermbg=white guibg=white
+    highlight FloatBorder ctermbg=white guibg=white
+    "hi CocErrorFloat ctermfg=darkgreen ctermbg=white guibg=white
+    "hi NormalFloat ctermbg=23 guibg=23
+    hi PMenu ctermbg=White guibg=white
+    hi PMenuSel ctermbg=White guibg=white
+
+    "vim.api.nvim_set_hl(0, "CocErrorHighlight", { bg="white", fg="white", bold = true })
+"    vim.api.nvim_set_hl(0, "CocWarningHighlight", { bg = "white", fg = "white", bold = true })
+"    vim.api.nvim_set_hl(0, "CocInfoHighlight", { bg = "white", fg = "white" })
+"    vim.api.nvim_set_hl(0, "CocHintHighlight", { bg = "white", fg = "white" })
+"
+"    "-- Optional: Set the popup background globally
+"    vim.api.nvim_set_hl(0, "FloatBorder", { fg = "white", bg = "white" })
+"    vim.api.nvim_set_hl(0, "FloatBg", { bg = "white" })
+    
+
 "  }}}
 
 " vim:set foldmethod=marker foldlevel=0
+"
+        lua require('claude-code').setup()
+ 
+" Remember cursor position
+if has("autocmd")
+  au BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | execute "normal! g`\"" | endif
+endif

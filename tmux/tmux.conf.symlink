@@ -1,23 +1,26 @@
 set-option -g default-shell /bin/zsh
 # set -g default-command "login-shell"
  
+ set -g @plugin
+
 # tmux display things in 256 colors
-# set -g default-terminal "tmux-256color"
 set -g default-terminal "screen-256color"
-set -as terminal-overrides ',xterm*:Tc:sitm=\E[3m'
+#set -g default-terminal "xterm-256color-bce"
+set -as terminal-overrides ',screen*:Tc:sitm=\E[3m'
 # Some magic to make tmux recognize Ctrl+arrow from Putty
-set -g terminal-overrides "xterm*:kLFT5=\eOD:kRIT5=\eOC:kUP5=\eOA:kDN5=\eOB:smkx@:rmkx@"
+set -g terminal-overrides "screen*:kLFT5=\eOD:kRIT5=\eOC:kUP5=\eOA:kDN5=\eOB:smkx@:rmkx@"
 #? set -ga terminal-overrides ",*256col*:Tc"
+#set-option -a terminal-features 'tmux-256color:RGB'
  
 set -g history-limit 20000
 
 # automatically renumber tmux windows
 set -g renumber-windows on
 
-# unbind default prefix and set it to Ctrl+a
-unbind C-b
-set -g prefix C-a
-bind C-a send-prefix
+## unbind default prefix and set it to Ctrl+a
+# unbind C-b
+# set -g prefix C-a
+# bind C-a send-prefix
 
 # for nested tmux sessions
 bind-key a send-prefix
@@ -34,12 +37,15 @@ setw -g aggressive-resize on
 # make delay shorter
 set -sg escape-time 0
 
+# make delay
+set -g repeat-time 190
+
 # tile all windows
 unbind =
 bind = select-layout tiled
 
 # cycle through panes
-unbind C-a
+unbind C-b
 unbind o # this is the default key for cycling panes
 bind ^A select-pane -t:.+
 
@@ -83,22 +89,30 @@ bind -r K resize-pane -U 10
 bind -r L resize-pane -R 10
 bind -r m resize-pane -Z
 
+# moving panes
+bind-key < command-prompt -p "join pane from:"  "join-pane -s '%%'"
+bind-key > command-prompt -p "send pane to:"  "join-pane -t '%%'"
+
 # enable mouse support for switching panes/windows
 setw -g mouse on
+
+# to make 'autoread' in vim work
+#set-option -g focus-events on
 
 # set vi mode for copy mode
 setw -g mode-keys vi
 # more settings to make copy-mode more vim-like
 unbind [
 bind Escape copy-mode
+#bind jk copy-mode
 unbind p
 bind p paste-buffer
 bind -Tcopy-mode-vi 'v' send -X begin-selection
 bind -Tcopy-mode-vi 'y' send -X copy-pipe-and-cancel "tmux save-buffer - | reattach-to-user-namespace pbcopy"
 
 # Buffers to/from Mac clipboard, yay tmux book from pragprog
-bind C-c run "tmux save-buffer - | reattach-to-user-namespace pbcopy"
-bind C-v run "tmux set-buffer $(reattach-to-user-namespace pbpaste); tmux paste-buffer"
+# bind C-c run "tmux save-buffer - | reattach-to-user-namespace pbcopy"
+# bind C-v run "tmux set-buffer $(reattach-to-user-namespace pbpaste); tmux paste-buffer"
 
 ##############################
 ### Color & Style Settings ###

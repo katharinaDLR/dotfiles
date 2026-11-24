@@ -1,11 +1,12 @@
 # gitconfig
 [user]
-    name = Nick Nisi
-    email = nick@nisi.org
+    name = Katharina Schick
+    email = katharina.schick@dlr.de
 [github]
-    user = nicknisi
+    user = katharinaDLR
 [init]
     templatedir = ~/.dotfiles/git/templates
+	defaultBranch = main
 [alias]
     # list all aliases
     la = "!git config -l | grep alias | cut -c 7-"
@@ -165,5 +166,11 @@
 	instructionFormat = "[%an - %ar] %s"
 	autoStash = true
 [pager]
-    diff = "diff-so-fancy | less --tabs=4 -RFX"
-    show = "diff-so-fancy | less --tabs=4 -RFX"
+    #diff = "diff-so-fancy | less --tabs=4 -RFX"
+    #show = "diff-so-fancy | less --tabs=4 -RFX"
+[merge]
+	tool = nvimdiff
+[merge "nvim"]
+	cmd = "nvim -d    "
+[merge "nvimdiff"]
+	cmd = "nvim -d    "
